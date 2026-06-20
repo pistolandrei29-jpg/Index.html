@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Diet & Fit">
+<title>Diet & Fitness Tracker</title>
+<style>
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#ebebea;
+  --text:#1a1a18;--text2:#6b6b67;
+  --border:rgba(0,0,0,0.11);--border2:rgba(0,0,0,0.22);
+  --info-bg:#e6f1fb;--info-text:#185fa5;
+  --ok-bg:#eaf3de;--ok-text:#3b6d11;
+  --warn-bg:#faeeda;--warn-text:#854f0b;
+  --green:#1D9E75;--amber:#EF9F27;--red:#E24B4A;--blue:#3266ad;
+  --r:10px;--rs:7px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#272725;--bg3:#313130;
+  --text:#f0efeb;--text2:#999892;
+  --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.2);
+  --info-bg:#0c2a4a;--info-text:#85b7eb;
+  --ok-bg:#172e08;--ok-text:#97c459;
+  --warn-bg:#2a1a05;--warn-text:#ef9f27;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding-bottom:72px}
+.header{background:var(--bg);border-bottom:.5px solid var(--border);padding:14px 16px 10px;position:sticky;top:0;z-index:100}
+.header h1{font-size:17px;font-weight:600}
+.header p{font-size:12px;color:var(--text2);margin-top:1px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:.5px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:10px 4px 8px;font-size:10px;color:var(--text2);border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .15s;font-family:inherit}
+.nav-icon{font-size:22px;line-height:1}
+.nav-btn.active{color:var(--green)}
+.section{display:none;padding:12px}
+.section.active{display:block}
+.card{background:var(--bg);border-radius:var(--r);padding:14px;margin-bottom:10px;border:.5px solid var(--border)}
+.card h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.card h4{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.metric{background:var(--bg);border-radius:var(--r);padding:12px;border:.5px solid var(--border)}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:3px}
+.metric-val{font-size:20px;font-weight:600}
+.metric-unit{font-size:11px;color:var(--text2);font-weight:400;margin-left:1px}
+.ptog{display:flex;gap:6px;margin-bottom:12px}
+.ptab{padding:7px 18px;border-radius:20px;font-size:13px;cursor:pointer;border:.5px solid var(--border2);background:none;color:var(--text2);transition:all .15s;font-weight:500;font-family:inherit}
+.ptab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.progress-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;border-radius:4px;transition:width .4s}
+.meal-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.meal-row:last-child{border-bottom:none}
+.meal-info{flex:1;min-width:0}
+.meal-name{font-size:14px;font-weight:500}
+.meal-sub{font-size:11px;color:var(--text2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcal-badge{font-size:11px;background:var(--bg2);padding:3px 9px;border-radius:12px;white-space:nowrap;color:var(--text2);font-weight:500;flex-shrink:0}
+.check-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:all .15s;font-family:inherit}
+.check-btn.checked{background:var(--green);border-color:var(--green);color:#fff}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.day-btn{padding:8px 2px;font-size:10px;border:.5px solid var(--border);border-radius:var(--rs);cursor:pointer;background:none;color:var(--text2);text-align:center;line-height:1.4;transition:all .15s;font-family:inherit}
+.day-btn.today{border-color:var(--border2);color:var(--text)}
+.day-btn.done{background:var(--ok-bg);color:var(--ok-text);border-color:transparent}
+.tip-box{background:var(--info-bg);border-radius:var(--rs);padding:10px 13px;font-size:13px;color:var(--info-text);line-height:1.5}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-right:4px;margin-top:4px;font-weight:500}
+.tag-green{background:var(--ok-bg);color:var(--ok-text)}
+.tag-blue{background:var(--info-bg);color:var(--info-text)}
+.tag-amber{background:var(--warn-bg);color:var(--warn-text)}
+.expand-content{display:none;margin-top:10px;padding-top:10px;border-top:.5px solid var(--border);font-size:13px;line-height:1.6}
+.expand-content.open{display:block}
+.wo-block{background:var(--bg2);border-radius:var(--rs);padding:10px 12px;margin-bottom:6px}
+.filter-row{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:.5px solid var(--border2);background:none;color:var(--text2);white-space:nowrap;font-weight:500;transition:all .15s;font-family:inherit;flex-shrink:0}
+.filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.inp{border:.5px solid var(--border2);border-radius:var(--rs);padding:10px 13px;font-size:14px;background:var(--bg);color:var(--text);width:100%;outline:none;-webkit-appearance:none;font-family:inherit}
+.inp:focus{border-color:var(--green)}
+.btn{padding:9px 16px;border:.5px solid var(--border2);border-radius:var(--rs);background:none;color:var(--text);font-size:14px;cursor:pointer;font-weight:500;transition:all .15s;font-family:inherit}
+.btn:active{opacity:.7}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ws-item{background:var(--bg);border-radius:var(--rs);padding:10px 12px;border:.5px solid var(--border)}
+.ws-num{font-size:20px;font-weight:600;margin-bottom:2px}
+.ws-label{font-size:11px;color:var(--text2)}
+.divider{height:.5px;background:var(--border);margin:10px 0}
+/* Search rețete */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-inp{padding-left:38px !important}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text2);pointer-events:none}
+.suggestions{background:var(--bg);border:.5px solid var(--border2);border-radius:var(--rs);margin-top:-8px;margin-bottom:10px;overflow:hidden;display:none}
+.suggestions.show{display:block}
+.sug-item{padding:10px 14px;font-size:13px;cursor:pointer;border-bottom:.5px solid var(--border)}
+.sug-item:last-child{border-bottom:none}
+.sug-item:active{background:var(--bg2)}
+.sug-key{font-weight:600;color:var(--green)}
+.no-results{text-align:center;padding:24px;color:var(--text2);font-size:14px}
+/* recipe card */
+.recipe-card{cursor:pointer;transition:border-color .15s}
+.recipe-card:active{border-color:var(--border2)}
+.recipe-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.recipe-meta{font-size:11px;color:var(--text2);margin-top:3px}
+.recipe-tags{flex-shrink:0;text-align:right}
+.step-num{display:inline-block;width:20px;height:20px;background:var(--green);color:#fff;border-radius:50%;font-size:11px;font-weight:600;text-align:center;line-height:20px;margin-right:6px;flex-shrink:0}
+.step-row{display:flex;align-items:flex-start;margin-bottom:8px;font-size:13px;line-height:1.5}
+/* modal overlay */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding:16px;width:100%;max-height:85vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 14px}
+.modal h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.modal-meta{font-size:12px;color:var(--text2);margin-bottom:12px}
+.modal-section{margin-bottom:14px}
+.modal-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-bottom:8px}
+.ing-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--border);font-size:13px}
+.ing-row:last-child{border-bottom:none}
+.ing-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🥗 Diet & Fitness</h1>
+  <p id="header-sub">Elena & Iubitul tău</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="section active">
+  <div class="ptog">
+    <button class="ptab active" id="pt-ea" onclick="setPerson('ea')">Elena</button>
+    <button class="ptab" id="pt-el" onclick="setPerson('el')">Iubitul tău</button>
+  </div>
+  <div class="metric-grid" id="dash-metrics"></div>
+  <div class="card">
+    <h3>Calorii azi</h3>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">
+      <span id="kcal-consumed">0 kcal mâncate</span>
+      <span id="kcal-target" style="color:var(--text2)"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="kcal-bar" style="width:0%;background:var(--green)"></div></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:4px" id="kcal-remaining"></div>
+  </div>
+  <div class="card">
+    <h3>Antrenamente săptămâna aceasta</h3>
+    <div class="day-grid" id="day-grid"></div>
+    <div style="font-size:12px;color:var(--text2)" id="workout-count"></div>
+  </div>
+  <div class="card">
+    <h3>💡 Sfat zilnic</h3>
+    <div class="tip-box" id="daily-tip"></div>
+  </div>
+</div>
+
+<!-- MESE -->
+<div id="tab-meals" class="section">
+  <div class="ptog">
+    <button class="ptab active" id="mt-ea" onclick="setMealPerson('ea')">Elena</button>
+    <button class="ptab" id="mt-el" onclick="setMealPerson('el')">Iubitul tău</button>
+  </div>
+  <div class="card">
+    <h3 id="meal-title">Plan mese de azi</h3>
+    <div id="meal-list"></div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px">
+      <span style="color:var(--text2)">Total bifat</span>
+      <span id="meal-total" style="font-weight:600"></span>
+    </div>
+  </div>
+
+  <!-- CĂUTARE INGREDIENTE -->
+  <div class="card">
+    <h4>🔍 Caută rețete după ingredient</h4>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="inp search-inp" id="ingredient-search" type="text" placeholder="ex: orez, pui, broccoli, ouă..."
+        oninput="onIngredientSearch(this.value)"
+        onfocus="onIngredientSearch(this.value)"
+        autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+    <div id="ingredient-results"></div>
+  </div>
+
+  <!-- ADAUGĂ MANUAL -->
+  <div class="card">
+    <h4>+ Adaugă aliment manual</h4>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <input class="inp" id="food-input" type="text" placeholder="ex: banană, 100g" style="flex:1">
+      <input class="inp" id="kcal-input" type="number" placeholder="kcal" style="width:85px">
+    </div>
+    <button class="btn" onclick="addCustomFood()" style="width:100%">Adaugă</button>
+  </div>
+</div>
+
+<!-- REȚETE -->
+<div id="tab-recipes" class="section">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="inp search-inp" id="recipe-search" type="text" placeholder="Caută rețetă sau ingredient..."
+      oninput="searchRecipes(this.value)"
+      autocomplete="off" autocorrect="off" spellcheck="false">
+  </div>
+  <div class="filter-row" id="filter-row"></div>
+  <div id="recipe-list"></div>
+</div>
+
+<!-- ANTRENAMENT -->
+<div id="tab-workout" class="section">
+  <div class="tip-box" style="margin-bottom:12px;font-size:13px">
+    <strong>4 zile/săptămână</strong> — fără echipament, acasă. Cardio + forță pentru ardere maximă.
+  </div>
+  <div id="workout-days"></div>
+</div>
+
+<!-- PROGRES -->
+<div id="tab-progress" class="section">
+  <div class="ptog">
+    <button class="ptab active" id="prg-ea" onclick="setProgPerson('ea')">Elena</button>
+    <button class="ptab" id="prg-el" onclick="setProgPerson('el')">Iubitul tău</button>
+  </div>
+  <div class="card">
+    <h3>Înregistrează greutatea</h3>
+    <div style="display:flex;gap:8px">
+      <input class="inp" id="weight-input" type="number" placeholder="ex: 88.5" step="0.1" style="flex:1">
+      <button class="btn btn-primary" onclick="logWeight()">Salvează</button>
+    </div>
+  </div>
+  <div class="metric-grid" id="prog-metrics"></div>
+  <div class="card">
+    <h3>Progres spre țintă</h3>
+    <div id="prog-bar-label" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"></div>
+    <div class="progress-bar" style="height:12px"><div class="progress-fill" id="prog-bar" style="width:0%;background:var(--green)"></div></div>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px" id="prog-estimate"></div>
+  </div>
+  <div class="card">
+    <h3>Evoluție greutate</h3>
+    <div style="position:relative;width:100%;height:180px"><canvas id="weightChart"></canvas></div>
+  </div>
+  <div class="week-grid" id="week-summary" style="margin-top:10px"></div>
+</div>
+
+<!-- MODAL REȚETĂ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-handle"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard',this)">
+    <span class="nav-icon">🏠</span>Acasă
+  </button>
+  <button class="nav-btn" onclick="switchTab('meals',this)">
+    <span class="nav-icon">🥗</span>Mese
+  </button>
+  <button class="nav-btn" onclick="switchTab('recipes',this)">
+    <span class="nav-icon">👨‍🍳</span>Rețete
+  </button>
+  <button class="nav-btn" onclick="switchTab('workout',this)">
+    <span class="nav-icon">💪</span>Sport
+  </button>
+  <button class="nav-btn" onclick="switchTab('progress',this)">
+    <span class="nav-icon">📈</span>Progres
+  </button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─────────────────────────────────────────────
+// DATE
+// ─────────────────────────────────────────────
+const PEOPLE = {
+  ea:{ name:'Elena', height:168, startWeight:90, targetWeight:65, kcal:1450, color:'#1D9E75' },
+  el:{ name:'Iubitul tău', height:175, startWeight:110, targetWeight:80, kcal:1800, color:'#3266ad' }
+};
+
+const TIPS = [
+  'Bea un pahar de apă înainte de fiecare masă — reduce foamea cu ~13%.',
+  'Mănâncă proteina prima la masă — îți menține sațietatea mai mult.',
+  'Nu sări peste mic dejun — metabolismul pornește mai greu fără el.',
+  'Evită ecranele în timp ce mănânci — mănânci cu 30% mai mult fără să știi.',
+  'Pregătește mâncarea duminica — rezistența la tentații crește masiv.',
+  'Somnul sub 7h crește hormonul foamei. Culcă-te la aceeași oră.',
+  'Mersul pe jos 30 min/zi arde ~150 kcal extra fără efort perceput.',
+  'Dacă îți e foame seara, bea apă carbogazoasă sau ceai fără zahăr.',
+  'Cântărește-te dimineața, pe nemâncate — condiții identice mereu.',
+  'Dacă ai greșit la o masă, nu "compensa" sărind-o pe urmă.'
+];
+
+const MEALS_DEFAULT = {
+  ea:[
+    { name:'Mic dejun', items:'Omletă 2 ouă + legume + iaurt grecesc 150g', kcal:350 },
+    { name:'Snack dimineață', items:'Măr + 10 migdale', kcal:120 },
+    { name:'Prânz', items:'Piept pui 150g la grătar + salată + orez 80g', kcal:480 },
+    { name:'Snack după-amiază', items:'Iaurt grecesc 0% 200g + scorțișoară', kcal:110 },
+    { name:'Cină', items:'Somon 120g la cuptor + broccoli + dovlecel', kcal:390 }
+  ],
+  el:[
+    { name:'Mic dejun', items:'Omletă 3 ouă + pâine integrală 2 felii', kcal:420 },
+    { name:'Snack dimineață', items:'Banană + 15 migdale', kcal:200 },
+    { name:'Prânz', items:'Piept pui 200g + orez 100g + salată', kcal:620 },
+    { name:'Snack după-amiază', items:'Brânză de vaci 200g + roșii cherry', kcal:160 },
+    { name:'Cină', items:'Ton 1 conservă + cartofi copți 200g + verdețuri', kcal:400 }
+  ]
+};
+
+// ─────────────────────────────────────────────
+// BAZA DE REȚETE — cu taguri de căutare
+// ─────────────────────────────────────────────
+const RECIPES = [
+  {
+    name:'Orez cu pui și legume',
+    time:'25 min', kcal:520, cat:'pranz',
+    tags:['Echilibrat','Batch-friendly'],
+    keywords:['orez','pui','morcov','mazăre','legume'],
+    desc:'Un bowl complet, proteic și satisfăcător. Ideal pregătit în avans.',
+    ingredients:[
+      {q:'150g',name:'piept de pui'},
+      {q:'80g',name:'orez alb sau integral'},
+      {q:'1 buc',name:'morcov'},
+      {q:'3 lg',name:'mazăre congelată'},
+      {q:'½ buc',name:'ceapă'},
+      {q:'2 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, boia dulce'}
+    ],
+    steps:[
+      'Fierbe orezul conform instrucțiunilor (18-20 min).',
+      'Taie puiul cuburi, condimentează cu sare, piper și boia.',
+      'Călește ceapa în ulei 2 min, adaugă puiul și gătește 6-7 min.',
+      'Adaugă morcovul ras și mazărea, mai gătește 3 min.',
+      'Amestecă totul cu orezul fiert. Servește cald.'
+    ]
+  },
+  {
+    name:'Orez cu legume la cuptor',
+    time:'30 min', kcal:380, cat:'cina',
+    tags:['Vegan','Ușor'],
+    keywords:['orez','legume','dovlecel','ardei','roșii'],
+    desc:'Orez pufos cu legume coapte — simplu, colorat și fără carne.',
+    ingredients:[
+      {q:'80g',name:'orez'},
+      {q:'1 buc',name:'dovlecel mic'},
+      {q:'1 buc',name:'ardei roșu'},
+      {q:'2 buc',name:'roșii'},
+      {q:'2 căței',name:'usturoi'},
+      {q:'2 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, oregano, cimbru'}
+    ],
+    steps:[
+      'Preîncălzește cuptorul la 200°C.',
+      'Taie legumele cuburi, amestecă cu ulei și condimente.',
+      'Pune în tavă, coace 20 min.',
+      'Fierbe orezul separat sau adaugă-l în tavă cu 160ml apă fierbinte și coace împreună ultimele 15 min acoperit cu folie.'
+    ]
+  },
+  {
+    name:'Orez cu ciuperci și usturoi',
+    time:'20 min', kcal:340, cat:'cina',
+    tags:['Rapid','Vegan'],
+    keywords:['orez','ciuperci','usturoi'],
+    desc:'Simplu și aromat, gata în 20 de minute.',
+    ingredients:[
+      {q:'80g',name:'orez'},
+      {q:'150g',name:'ciuperci champignon'},
+      {q:'3 căței',name:'usturoi'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, pătrunjel'}
+    ],
+    steps:[
+      'Fierbe orezul 18 min.',
+      'Feliază ciupercile, călește în ulei cu usturoi tocat 5-6 min.',
+      'Amestecă cu orezul, presară pătrunjel proaspăt.'
+    ]
+  },
+  {
+    name:'Pui la grătar cu salată',
+    time:'20 min', kcal:380, cat:'pranz',
+    tags:['Proteic','Fără gluten'],
+    keywords:['pui','piept de pui','salată','roșii','castraveți'],
+    desc:'Clasicul care nu dă greș. Proteic, ușor, rapid.',
+    ingredients:[
+      {q:'150g',name:'piept de pui'},
+      {q:'1 buc',name:'castravete'},
+      {q:'2 buc',name:'roșii cherry'},
+      {q:'1 mână',name:'rucola sau salată verde'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'1 lg',name:'zeamă de lămâie'},
+      {q:'după gust',name:'sare, piper, oregano'}
+    ],
+    steps:[
+      'Bate ușor pieptul, condimentează cu sare, piper, oregano.',
+      'Gătește pe tigaia bine încinsă 6 min/parte fără capac.',
+      'Taie legumele, condimentează cu ulei, lămâie, sare.',
+      'Servește puiul feliat peste salată.'
+    ]
+  },
+  {
+    name:'Pui la cuptor cu rozmarin',
+    time:'30 min', kcal:420, cat:'cina',
+    tags:['Proteic','Fără gluten'],
+    keywords:['pui','piept de pui','rozmarin','lămâie','usturoi'],
+    desc:'Pui suculent cu crustă aromată — minimal de muncă.',
+    ingredients:[
+      {q:'150g',name:'piept de pui'},
+      {q:'2 căței',name:'usturoi'},
+      {q:'1 crenguță',name:'rozmarin proaspăt sau uscat'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'½ buc',name:'lămâie (zeamă)'},
+      {q:'după gust',name:'sare, piper'}
+    ],
+    steps:[
+      'Preîncălzește cuptorul la 190°C.',
+      'Marinează puiul cu ulei, zeamă lămâie, usturoi, rozmarin, sare, piper — 10 min.',
+      'Coace în tavă 22-25 min, ultimele 3 min la grill pentru crustă.'
+    ]
+  },
+  {
+    name:'Supă cremă de broccoli',
+    time:'25 min', kcal:210, cat:'cina',
+    tags:['Ușor','Vegan','Detox'],
+    keywords:['broccoli','supă','smântână','usturoi','legume'],
+    desc:'Catifelată și nutritivă. Perfectă pentru cina de seară.',
+    ingredients:[
+      {q:'300g',name:'broccoli'},
+      {q:'1 buc',name:'ceapă'},
+      {q:'2 căței',name:'usturoi'},
+      {q:'500ml',name:'supă de legume'},
+      {q:'2 lg',name:'iaurt grecesc (opțional, pentru cremozitate)'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, nucșoară'}
+    ],
+    steps:[
+      'Călește ceapa și usturoiul în ulei 3 min.',
+      'Adaugă broccoli rupt buchețele, toarnă supa.',
+      'Fierbe 12-15 min până broccoli e moale.',
+      'Pasează cu blenderul, adaugă iaurt, sare, piper.'
+    ]
+  },
+  {
+    name:'Broccoli cu usturoi la tigaie',
+    time:'10 min', kcal:140, cat:'cina',
+    tags:['Rapid','Vegan','Side dish'],
+    keywords:['broccoli','usturoi','lămâie'],
+    desc:'Garnitură perfectă în 10 minute.',
+    ingredients:[
+      {q:'250g',name:'broccoli'},
+      {q:'3 căței',name:'usturoi'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, fulgi de ardei iute (opțional)'}
+    ],
+    steps:[
+      'Fierbe broccoli 3 min în apă cu sare, scurge.',
+      'Încinge uleiul, adaugă usturoiul feliat, 30 secunde.',
+      'Adaugă broccoli, sotează 3-4 min la foc mare. Gata!'
+    ]
+  },
+  {
+    name:'Omletă cu legume și brânză',
+    time:'10 min', kcal:320, cat:'mic-dejun',
+    tags:['Proteic','Rapid'],
+    keywords:['ouă','omletă','ardei','roșii','brânză','legume'],
+    desc:'Mic dejun rapid și satiant. Poți pune orice legume ai în frigider.',
+    ingredients:[
+      {q:'2-3 buc',name:'ouă'},
+      {q:'½ buc',name:'ardei gras'},
+      {q:'câteva buc',name:'roșii cherry'},
+      {q:'1 mână',name:'spanac proaspăt'},
+      {q:'30g',name:'brânză rasă sau telemea (opțional)'},
+      {q:'1 lg',name:'ulei de cocos sau măsline'},
+      {q:'după gust',name:'sare, piper'}
+    ],
+    steps:[
+      'Bate ouăle cu sare și piper.',
+      'Călește legumele 2 min în tigaie.',
+      'Toarnă ouăle, lasă 3-4 min la foc mic.',
+      'Presară brânza, pliază omleta. Servește imediat.'
+    ]
+  },
+  {
+    name:'Ouă pochate pe pat de spanac',
+    time:'12 min', kcal:280, cat:'mic-dejun',
+    tags:['Proteic','Fără gluten'],
+    keywords:['ouă','spanac','usturoi'],
+    desc:'Elegant și rapid. Spanacul se face în 2 minute.',
+    ingredients:[
+      {q:'2 buc',name:'ouă'},
+      {q:'150g',name:'spanac proaspăt'},
+      {q:'2 căței',name:'usturoi'},
+      {q:'1 lg',name:'oțet (pentru pochat)'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, fulgi de ardei'}
+    ],
+    steps:[
+      'Călește spanacul cu usturoi în ulei 2 min, condimentează.',
+      'Adâncește apa cu oțet, clocot ușor, formează vârtej.',
+      'Sparge oul în mijloc, pochez 3 min.',
+      'Pune spanacul în farfurie, oul deasupra.'
+    ]
+  },
+  {
+    name:'Salată ton cu năut',
+    time:'8 min', kcal:380, cat:'pranz',
+    tags:['Rapid','Proteic'],
+    keywords:['ton','năut','roșii','castraveți','salată'],
+    desc:'Fără gătit, super proteic, gata în 8 minute.',
+    ingredients:[
+      {q:'1 conservă',name:'ton în apă'},
+      {q:'200g',name:'năut fiert (conservă)'},
+      {q:'1 buc',name:'castravete'},
+      {q:'câteva buc',name:'roșii cherry'},
+      {q:'½ buc',name:'ceapă roșie'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'1 lg',name:'zeamă de lămâie'},
+      {q:'după gust',name:'sare, piper, pătrunjel'}
+    ],
+    steps:[
+      'Scurge tonul și năutul.',
+      'Taie legumele cuburi mici.',
+      'Amestecă totul, asezonează cu ulei, lămâie, sare, piper.'
+    ]
+  },
+  {
+    name:'Ton cu avocado și roșii',
+    time:'5 min', kcal:350, cat:'pranz',
+    tags:['Rapid','Omega-3'],
+    keywords:['ton','avocado','roșii'],
+    desc:'5 minute, fără gătit, plin de grăsimi bune.',
+    ingredients:[
+      {q:'1 conservă',name:'ton în apă'},
+      {q:'½ buc',name:'avocado'},
+      {q:'1 buc',name:'roșie'},
+      {q:'1 lg',name:'zeamă de lămâie'},
+      {q:'după gust',name:'sare, piper, busuioc'}
+    ],
+    steps:[
+      'Scurge tonul.',
+      'Taie avocado și roșia cuburi.',
+      'Amestecă, stropește cu lămâie, condimentează.'
+    ]
+  },
+  {
+    name:'Somon la cuptor cu lămâie',
+    time:'22 min', kcal:420, cat:'cina',
+    tags:['Omega-3','Fără gluten'],
+    keywords:['somon','lămâie','usturoi','broccoli','pește'],
+    desc:'Somon suculent, gătit simplu, aromat cu usturoi și lămâie.',
+    ingredients:[
+      {q:'120-150g',name:'file de somon'},
+      {q:'1 buc',name:'lămâie'},
+      {q:'3 căței',name:'usturoi'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'câteva crenguțe',name:'mărar proaspăt sau uscat'},
+      {q:'după gust',name:'sare, piper'}
+    ],
+    steps:[
+      'Preîncălzește cuptorul la 200°C.',
+      'Pui somonul în tavă pe hârtie de copt.',
+      'Stropești cu ulei, zeamă de lămâie, usturoi, sare, mărar.',
+      'Coci 18-20 min. Nu îl întoarce!'
+    ]
+  },
+  {
+    name:'Iaurt grecesc cu fructe și semințe',
+    time:'3 min', kcal:180, cat:'snack',
+    tags:['Rapid','Probiotice'],
+    keywords:['iaurt','fructe','semințe','chia','afine'],
+    desc:'Snack satiant, proteic, gata în 3 minute.',
+    ingredients:[
+      {q:'200g',name:'iaurt grecesc 0% sau 2%'},
+      {q:'½ cană',name:'fructe de pădure (proaspete sau congelate)'},
+      {q:'1 lg',name:'semințe de chia sau in'},
+      {q:'opțional',name:'puțin miere sau scorțișoară'}
+    ],
+    steps:[
+      'Dezgheață fructele dacă sunt congelate.',
+      'Pune iaurtul în bol.',
+      'Adaugă fructele și semințele. Gata!'
+    ]
+  },
+  {
+    name:'Pui cu sos de muștar și iaurt',
+    time:'20 min', kcal:390, cat:'pranz',
+    tags:['Proteic','Rapid'],
+    keywords:['pui','piept de pui','muștar','iaurt','sos'],
+    desc:'Sos cremos fără calorii mari. Merge cu orice garnitură.',
+    ingredients:[
+      {q:'150g',name:'piept de pui'},
+      {q:'1 lg',name:'muștar Dijon'},
+      {q:'2 lg',name:'iaurt grecesc'},
+      {q:'2 căței',name:'usturoi pisat'},
+      {q:'½ lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, cimbru'}
+    ],
+    steps:[
+      'Condimentează puiul cu sare, piper, cimbru.',
+      'Gătește pe tigaie 6-7 min/parte.',
+      'Amestecă muștar + iaurt + usturoi + sare.',
+      'Servește puiul cu sosul alăturat.'
+    ]
+  },
+  {
+    name:'Cartofi copți cu rozmarin',
+    time:'35 min', kcal:280, cat:'cina',
+    tags:['Vegan','Side dish'],
+    keywords:['cartofi','rozmarin','usturoi','copt'],
+    desc:'Garnitură perfectă — crustă crocantă, interior moale.',
+    ingredients:[
+      {q:'250g',name:'cartofi (preferabil mici)'},
+      {q:'2 lg',name:'ulei de măsline'},
+      {q:'3 căței',name:'usturoi'},
+      {q:'1 crenguță',name:'rozmarin'},
+      {q:'după gust',name:'sare, piper, boia'}
+    ],
+    steps:[
+      'Preîncălzește cuptorul la 200°C.',
+      'Taie cartofii cuburi sau sferturi.',
+      'Amestecă cu ulei, usturoi, rozmarin, sare, boia.',
+      'Coace 30-35 min, întoarce la jumătate.'
+    ]
+  },
+  {
+    name:'Supă cremă de morcovi',
+    time:'25 min', kcal:200, cat:'cina',
+    tags:['Vegan','Detox','Ușor'],
+    keywords:['morcov','supă','ghimbir','ceapă','legume'],
+    desc:'Dulce natural, portocalie și detoxifiantă.',
+    ingredients:[
+      {q:'4 buc',name:'morcovi'},
+      {q:'1 buc',name:'ceapă'},
+      {q:'1 lg',name:'ghimbir ras (opțional)'},
+      {q:'500ml',name:'supă de legume'},
+      {q:'1 lg',name:'ulei de cocos sau măsline'},
+      {q:'după gust',name:'sare, piper, chimen'}
+    ],
+    steps:[
+      'Călește ceapa în ulei 3 min.',
+      'Adaugă morcovii tăiați, ghimbirul, toarnă supa.',
+      'Fierbe 18 min până morcovii sunt moi.',
+      'Pasează cu blenderul, condimentează.'
+    ]
+  },
+  {
+    name:'Omletă cu ciuperci',
+    time:'12 min', kcal:290, cat:'mic-dejun',
+    tags:['Proteic','Rapid'],
+    keywords:['ouă','omletă','ciuperci','usturoi'],
+    desc:'Combinație clasică, rapidă și satiantă.',
+    ingredients:[
+      {q:'3 buc',name:'ouă'},
+      {q:'100g',name:'ciuperci champignon'},
+      {q:'2 căței',name:'usturoi'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'după gust',name:'sare, piper, pătrunjel'}
+    ],
+    steps:[
+      'Sotează ciupercile cu usturoi 4-5 min.',
+      'Bate ouăle, toarnă în tigaie.',
+      'Adaugă ciupercile deasupra, pliază la 3 min.'
+    ]
+  },
+  {
+    name:'Smoothie proteic cu banană',
+    time:'5 min', kcal:300, cat:'mic-dejun',
+    tags:['Rapid','Energizant'],
+    keywords:['banană','lapte','iaurt','smoothie','chia'],
+    desc:'Mic dejun lichid pentru zilele când nu ai timp.',
+    ingredients:[
+      {q:'1 buc',name:'banană (preferabil congelată)'},
+      {q:'200ml',name:'lapte sau lapte vegetal'},
+      {q:'100g',name:'iaurt grecesc'},
+      {q:'1 lg',name:'semințe de chia'},
+      {q:'opțional',name:'1 lg pudră de cacao sau scorțișoară'}
+    ],
+    steps:[
+      'Pune toate ingredientele în blender.',
+      'Mixează 30-40 secunde până e omogen.',
+      'Bea imediat sau ține la frigider max 1h.'
+    ]
+  },
+  {
+    name:'Năut prăjit la cuptor',
+    time:'30 min', kcal:250, cat:'snack',
+    tags:['Vegan','Crocant'],
+    keywords:['năut','snack','boia','usturoi'],
+    desc:'Snack crocant, proteic, perfect în loc de chipsuri.',
+    ingredients:[
+      {q:'200g',name:'năut fiert și bine uscat'},
+      {q:'1 lg',name:'ulei de măsline'},
+      {q:'1 lg',name:'boia afumată sau dulce'},
+      {q:'½ lg',name:'usturoi praf'},
+      {q:'după gust',name:'sare, piper'}
+    ],
+    steps:[
+      'Preîncălzește cuptorul la 200°C.',
+      'Usucă foarte bine năutul cu un prosop.',
+      'Amestecă cu ulei și condimente.',
+      'Coace 25-30 min, scutură tava la jumătate.'
+    ]
+  }
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+const todayKey = new Date().toISOString().split('T')[0];
+let currentPerson = load('cp','ea');
+let mealPerson = load('mp','ea');
+let progPerson = load('pp','ea');
+let mealChecked = load('mc',{ea:{},el:{}});
+let weightLog = load('wl',{ea:[],el:[]});
+let workoutDone = load('wd',{});
+let customMeals = load('cm',{ea:[],el:[]});
+let weightChart = null;
+let recipeFilter = 'all';
+let recipeSearchQ = '';
+
+// ─────────────────────────────────────────────
+// NAVIGARE
+// ─────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='progress') renderProgress();
+  if(id==='workout') renderWorkouts();
+  if(id==='dashboard') renderDashboard();
+  if(id==='meals') renderMeals();
+  if(id==='recipes') renderRecipes();
+}
+
+function setPerson(p){
+  currentPerson=p; save('cp',p);
+  ['ea','el'].forEach(x=>document.getElementById('pt-'+x).classList.toggle('active',x===p));
+  renderDashboard();
+}
+function setMealPerson(p){
+  mealPerson=p; save('mp',p);
+  ['ea','el'].forEach(x=>document.getElementById('mt-'+x).classList.toggle('active',x===p));
+  renderMeals();
+}
+function setProgPerson(p){
+  progPerson=p; save('pp',p);
+  ['ea','el'].forEach(x=>document.getElementById('prg-'+x).classList.toggle('active',x===p));
+  renderProgress();
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────
+function allMeals(person){return[...MEALS_DEFAULT[person],...(customMeals[person]||[])]}
+
+function renderDashboard(){
+  const p=PEOPLE[currentPerson];
+  const meals=allMeals(currentPerson);
+  const checked=mealChecked[currentPerson]||{};
+  const consumed=meals.reduce((s,m,i)=>checked[i]?s+m.kcal:s,0);
+  const pct=Math.min(100,Math.round(consumed/p.kcal*100));
+  const bmi=(p.startWeight/(p.height/100)**2).toFixed(1);
+
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Calorii țintă</div><div class="metric-val">${p.kcal}<span class="metric-unit">kcal</span></div></div>
+    <div class="metric"><div class="metric-label">Deficit zilnic</div><div class="metric-val">~500<span class="metric-unit">kcal</span></div></div>
+    <div class="metric"><div class="metric-label">BMI actual</div><div class="metric-val">${bmi}</div></div>
+    <div class="metric"><div class="metric-label">De slăbit</div><div class="metric-val">${p.startWeight-p.targetWeight}<span class="metric-unit">kg</span></div></div>
+  `;
+
+  document.getElementById('kcal-consumed').textContent=consumed+' kcal mâncate';
+  document.getElementById('kcal-target').textContent='din '+p.kcal+' kcal';
+  const col=pct>95?'var(--red)':pct>78?'var(--amber)':'var(--green)';
+  document.getElementById('kcal-bar').style.cssText=`width:${pct}%;background:${col}`;
+  const rem=p.kcal-consumed;
+  document.getElementById('kcal-remaining').textContent=rem>0?`Mai ai ${rem} kcal disponibile azi`:'Ai atins limita calorică!';
+
+  const days=['Lu','Ma','Mi','Jo','Vi','Sâ','Du'];
+  const woDays=[1,2,4,6];
+  const td=new Date().getDay(); const adj=td===0?6:td-1;
+  document.getElementById('day-grid').innerHTML=days.map((d,i)=>{
+    const key=todayKey+'_'+i; const done=workoutDone[key];
+    const isToday=i===adj; const isWO=woDays.includes(i);
+    let cls='day-btn'+(done?' done':isToday?' today':'');
+    return `<button class="${cls}" onclick="toggleDay(${i})">${d}<br><span style="font-size:9px">${isWO?'💪':'—'}</span></button>`;
+  }).join('');
+
+  const mo=todayKey.substr(0,7);
+  const cnt=Object.keys(workoutDone).filter(k=>k.startsWith(mo)&&workoutDone[k]).length;
+  document.getElementById('workout-count').textContent=`${cnt} antrenamente bifate luna aceasta`;
+  document.getElementById('daily-tip').textContent=TIPS[new Date().getDay()%TIPS.length];
+}
+
+function toggleDay(i){
+  const key=todayKey+'_'+i; workoutDone[key]=!workoutDone[key]; save('wd',workoutDone); renderDashboard();
+}
+
+// ─────────────────────────────────────────────
+// MESE
+// ─────────────────────────────────────────────
+function renderMeals(){
+  const p=PEOPLE[mealPerson];
+  const meals=allMeals(mealPerson);
+  const checked=mealChecked[mealPerson]||{};
+  document.getElementById('meal-title').textContent='Plan mese — '+p.name;
+  let total=0;
+  document.getElementById('meal-list').innerHTML=meals.map((m,i)=>{
+    if(checked[i]) total+=m.kcal;
+    return `<div class="meal-row">
+      <div class="meal-info">
+        <div class="meal-name">${m.name}</div>
+        <div class="meal-sub">${m.items}</div>
+      </div>
+      <span class="kcal-badge">${m.kcal} kcal</span>
+      <button class="check-btn ${checked[i]?'checked':''}" onclick="toggleMeal(${i})">✓</button>
+    </div>`;
+  }).join('');
+  document.getElementById('meal-total').textContent=total+' / '+p.kcal+' kcal';
+}
+function toggleMeal(i){
+  if(!mealChecked[mealPerson]) mealChecked[mealPerson]={};
+  mealChecked[mealPerson][i]=!mealChecked[mealPerson][i];
+  save('mc',mealChecked); renderMeals(); renderDashboard();
+}
+function addCustomFood(){
+  const name=document.getElementById('food-input').value.trim();
+  const kcal=parseInt(document.getElementById('kcal-input').value);
+  if(!name||!kcal) return;
+  if(!customMeals[mealPerson]) customMeals[mealPerson]=[];
+  customMeals[mealPerson].push({name:'Extra',items:name,kcal:kcal});
+  save('cm',customMeals);
+  document.getElementById('food-input').value='';
+  document.getElementById('kcal-input').value='';
+  renderMeals();
+}
+
+// ─────────────────────────────────────────────
+// CĂUTARE REȚETE DUPĂ INGREDIENT (tab Mese)
+// ─────────────────────────────────────────────
+const INGREDIENT_INDEX = buildIngredientIndex();
+function buildIngredientIndex(){
+  const idx={};
+  RECIPES.forEach(r=>{
+    r.keywords.forEach(kw=>{
+      if(!idx[kw]) idx[kw]=[];
+      idx[kw].push(r);
+    });
+  });
+  return idx;
+}
+
+function getAllKeywords(){
+  return [...new Set(RECIPES.flatMap(r=>r.keywords))].sort();
+}
+
+function onIngredientSearch(val){
+  const q=val.trim().toLowerCase();
+  const sug=document.getElementById('suggestions');
+  const res=document.getElementById('ingredient-results');
+
+  if(!q){ sug.classList.remove('show'); sug.innerHTML=''; res.innerHTML=''; return; }
+
+  // Suggestions
+  const allKw=getAllKeywords();
+  const matches=allKw.filter(k=>k.startsWith(q)||k.includes(q));
+
+  if(matches.length>0 && val.length>=2){
+    sug.innerHTML=matches.slice(0,6).map(m=>`
+      <div class="sug-item" onclick="selectIngredient('${m}')">
+        <span class="sug-key">${highlightMatch(m,q)}</span>
+      </div>
+    `).join('');
+    sug.classList.add('show');
+  } else {
+    sug.classList.remove('show');
+  }
+
+  // Rezultate directe
+  showIngredientResults(q);
+}
+
+function highlightMatch(text,q){
+  const idx=text.indexOf(q);
+  if(idx<0) return text;
+  return text.slice(0,idx)+'<strong>'+text.slice(idx,idx+q.length)+'</strong>'+text.slice(idx+q.length);
+}
+
+function selectIngredient(kw){
+  document.getElementById('ingredient-search').value=kw;
+  document.getElementById('suggestions').classList.remove('show');
+  showIngredientResults(kw);
+}
+
+function showIngredientResults(q){
+  const res=document.getElementById('ingredient-results');
+  if(!q||q.length<2){ res.innerHTML=''; return; }
+
+  // Găsim toate rețetele care conțin ingredientul
+  const found=RECIPES.filter(r=>r.keywords.some(k=>k.includes(q)));
+
+  if(found.length===0){
+    res.innerHTML=`<div class="no-results">Nicio rețetă găsită pentru "<strong>${q}</strong>"</div>`;
+    return;
+  }
+
+  res.innerHTML=`
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${found.length} rețete cu <strong>${q}</strong></div>
+    ${found.map((r,i)=>`
+      <div class="card" style="margin-bottom:8px;cursor:pointer" onclick="openModal(${RECIPES.indexOf(r)})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600">${r.name}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">⏱ ${r.time} · ${r.kcal} kcal</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:3px">${r.desc}</div>
+          </div>
+          <div style="flex-shrink:0;text-align:right">
+            ${r.tags.map(t=>`<span class="tag tag-green">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ─────────────────────────────────────────────
+// REȚETE TAB
+// ─────────────────────────────────────────────
+function renderRecipes(){
+  const cats=['all','mic-dejun','pranz','cina','snack'];
+  const labels=['Toate','Mic dejun','Prânz','Cină','Snack'];
+  document.getElementById('filter-row').innerHTML=cats.map((c,i)=>`
+    <button class="filter-btn ${recipeFilter===c?'active':''}" onclick="filterRecipes('${c}')">${labels[i]}</button>
+  `).join('');
+
+  let list=RECIPES;
+  if(recipeFilter!=='all') list=list.filter(r=>r.cat===recipeFilter);
+  if(recipeSearchQ){
+    const q=recipeSearchQ.toLowerCase();
+    list=list.filter(r=>
+      r.name.toLowerCase().includes(q)||
+      r.keywords.some(k=>k.includes(q))||
+      r.tags.some(t=>t.toLowerCase().includes(q))
+    );
+  }
+
+  document.getElementById('recipe-list').innerHTML= list.length===0
+    ? `<div class="no-results">Nicio rețetă găsită</div>`
+    : list.map(r=>`
+      <div class="card recipe-card" onclick="openModal(${RECIPES.indexOf(r)})">
+        <div class="recipe-header">
+          <div>
+            <div style="font-size:14px;font-weight:600">${r.name}</div>
+            <div class="recipe-meta">⏱ ${r.time} &nbsp;·&nbsp; ${r.kcal} kcal</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:3px">${r.desc}</div>
+          </div>
+          <div class="recipe-tags">${r.tags.map(t=>`<span class="tag tag-green">${t}</span>`).join('')}</div>
+        </div>
+      </div>
+    `).join('');
+}
+
+function filterRecipes(c){ recipeFilter=c; renderRecipes(); }
+function searchRecipes(q){ recipeSearchQ=q; renderRecipes(); }
+
+// ─────────────────────────────────────────────
+// MODAL REȚETĂ
+// ─────────────────────────────────────────────
+function openModal(idx){
+  const r=RECIPES[idx];
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px">
+      <h2>${r.name}</h2>
+      <button onclick="closeModalBtn()" style="background:var(--bg2);border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:16px;flex-shrink:0">✕</button>
+    </div>
+    <div class="modal-meta">⏱ ${r.time} &nbsp;·&nbsp; ${r.kcal} kcal &nbsp;·&nbsp; ${r.tags.join(', ')}</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5">${r.desc}</p>
+    <div class="modal-section">
+      <div class="modal-section-title">Ingrediente</div>
+      ${r.ingredients.map(ing=>`
+        <div class="ing-row">
+          <span class="ing-dot"></span>
+          <span style="color:var(--text2);min-width:70px">${ing.q}</span>
+          <span>${ing.name}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Preparare</div>
+      ${r.steps.map((s,i)=>`
+        <div class="step-row">
+          <span class="step-num">${i+1}</span>
+          <span>${s}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){
+  if(e.target===document.getElementById('modal-overlay')) closeModalBtn();
+}
+function closeModalBtn(){
+  document.getElementById('modal-overlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+// ─────────────────────────────────────────────
+// ANTRENAMENT
+// ─────────────────────────────────────────────
+const WORKOUTS=[
+  { day:'Luni', type:'Full Body Forță', duration:'35 min', burn:280,
+    exercises:[
+      {name:'Genuflexiuni',sets:'4×15',tip:'Spatele drept, genunchii nu trec de vârful picioarelor'},
+      {name:'Flotări (sau modificate)',sets:'3×10',tip:'Corpul în linie dreaptă cap–călcâie'},
+      {name:'Ramat cu sticle de apă',sets:'3×12',tip:'Aplecă-te la 45°, trage spre buric'},
+      {name:'Plank',sets:'3×30s',tip:'Abdomenul contractat, nu ridica fundul'},
+      {name:'Fandări',sets:'3×12/picior',tip:'Genunchiul din spate aproape de podea'}
+    ]},
+  { day:'Marți', type:'Cardio HIIT', duration:'25 min', burn:320,
+    exercises:[
+      {name:'Jumping jacks',sets:'4×40s / 20s pauză',tip:'Warm-up primele 2 runde'},
+      {name:'Mountain climbers',sets:'4×30s / 20s pauză',tip:'Tempou rapid, abdomenul sus'},
+      {name:'Burpees',sets:'4×8',tip:'Elimini săritura la început dacă e prea greu'},
+      {name:'High knees',sets:'4×30s / 20s pauză',tip:'Brațele pompate, genunchii sus'},
+      {name:'Squat jumps',sets:'3×10',tip:'Aterizare moale pe pingele'}
+    ]},
+  { day:'Joi', type:'Upper Body + Core', duration:'35 min', burn:250,
+    exercises:[
+      {name:'Pike push-ups',sets:'3×8',tip:'Șoldurile sus, capul jos — lucrează umerii'},
+      {name:'Triceps dips pe scaun',sets:'3×12',tip:'Coatele spre spate, nu în lateral'},
+      {name:'Superman holds',sets:'3×12',tip:'Ridică brațele și picioarele simultan, ține 2s'},
+      {name:'Crunch bicicletă',sets:'3×20 total',tip:'Lent și controlat, nu cu gâtul'},
+      {name:'Plank lateral',sets:'3×20s/parte',tip:'Șoldul sus, corpul drept'}
+    ]},
+  { day:'Sâmbătă', type:'Cardio Ușor + Mobilitate', duration:'40 min', burn:220,
+    exercises:[
+      {name:'Mers rapid / jogging ușor',sets:'20 min',tip:'Ritm la care poți vorbi, nu sprint'},
+      {name:'Stretching quadriceps',sets:'30s/parte × 2',tip:'Genunchiul îndoit, trage glezna spre fund'},
+      {name:'Hip flexor stretch',sets:'30s/parte × 2',tip:'Fandare statică, șoldul înainte'},
+      {name:'Cat-cow',sets:'10 repetări lente',tip:'Sincronizat cu respirația'},
+      {name:"Child's pose",sets:'60s',tip:'Brațele întinse, relaxează complet spatele'}
+    ]}
+];
+
+function renderWorkouts(){
+  document.getElementById('workout-days').innerHTML=WORKOUTS.map(w=>`
+    <div class="card">
+      <div style="margin-bottom:10px">
+        <div style="font-size:15px;font-weight:600">${w.day} — ${w.type}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">⏱ ${w.duration} &nbsp;·&nbsp; ~${w.burn} kcal arse</div>
+      </div>
+      ${w.exercises.map(e=>`
+        <div class="wo-block">
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span style="font-weight:600">${e.name}</span>
+            <span style="color:var(--text2)">${e.sets}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">💡 ${e.tip}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────────
+// PROGRES
+// ─────────────────────────────────────────────
+function logWeight(){
+  const val=parseFloat(document.getElementById('weight-input').value);
+  if(!val||val<30||val>300) return;
+  if(!weightLog[progPerson]) weightLog[progPerson]=[];
+  const ex=weightLog[progPerson].findIndex(e=>e.date===todayKey);
+  if(ex>=0) weightLog[progPerson][ex].weight=val;
+  else weightLog[progPerson].push({date:todayKey,weight:val});
+  weightLog[progPerson].sort((a,b)=>a.date.localeCompare(b.date));
+  save('wl',weightLog);
+  document.getElementById('weight-input').value='';
+  renderProgress();
+}
+
+function renderProgress(){
+  const p=PEOPLE[progPerson];
+  const log=weightLog[progPerson]||[];
+  const current=log.length>0?log[log.length-1].weight:p.startWeight;
+  const lost=Math.max(0,p.startWeight-current);
+  const toGo=Math.max(0,current-p.targetWeight);
+  const pct=Math.max(0,Math.min(100,Math.round(lost/(p.startWeight-p.targetWeight)*100)));
+  const weeks=Math.ceil(toGo/0.5);
+
+  document.getElementById('prog-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Greutate curentă</div><div class="metric-val">${current}<span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Slăbit total</div><div class="metric-val">${lost.toFixed(1)}<span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Până la țintă</div><div class="metric-val">${toGo.toFixed(1)}<span class="metric-unit">kg</span></div></div>
+    <div class="metric"><div class="metric-label">Progres</div><div class="metric-val">${pct}<span class="metric-unit">%</span></div></div>
+  `;
+
+  document.getElementById('prog-bar-label').innerHTML=`
+    <span style="color:var(--text2)">${p.startWeight} kg</span>
+    <span style="font-weight:600">${pct}%</span>
+    <span style="color:var(--green)">${p.targetWeight} kg</span>`;
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-estimate').textContent=
+    weeks>0?`La 0.5 kg/săptămână: ~${weeks} săptămâni rămase`:'🎉 Ai atins greutatea țintă!';
+
+  if(weightChart){weightChart.destroy();weightChart=null;}
+  const canvas=document.getElementById('weightChart');
+  if(!canvas) return;
+  const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const labels=log.length>0?log.map(e=>e.date.slice(5)):['Azi'];
+  const data=log.length>0?log.map(e=>e.weight):[p.startWeight];
+  const col=progPerson==='ea'?'#1D9E75':'#3266ad';
+  weightChart=new Chart(canvas,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Greutate',data,borderColor:col,backgroundColor:col+'22',tension:0.3,fill:true,pointRadius:4},
+        {label:'Țintă',data:labels.map(()=>p.targetWeight),borderColor:'#E24B4A',borderDash:[5,5],borderWidth:1.5,pointRadius:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{
+        y:{grid:{color:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)'},ticks:{color:isDark?'#888':'#666',font:{size:10}}},
+        x:{grid:{display:false},ticks:{color:isDark?'#888':'#666',font:{size:10}}}
+      },
+      plugins:{legend:{display:false}}
+    }
+  });
+
+  document.getElementById('week-summary').innerHTML=`
+    <div class="ws-item"><div class="ws-num">${log.length}</div><div class="ws-label">înregistrări</div></div>
+    <div class="ws-item"><div class="ws-num">${p.targetWeight} kg</div><div class="ws-label">greutate țintă</div></div>
+    <div class="ws-item"><div class="ws-num">~${weeks}</div><div class="ws-label">săptămâni estimate</div></div>
+    <div class="ws-item"><div class="ws-num">0.5 kg</div><div class="ws-label">ritm sănătos/săpt.</div></div>
+  `;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+document.getElementById('pt-'+currentPerson).classList.add('active');
+document.getElementById('mt-'+mealPerson).classList.add('active');
+document.getElementById('prg-'+progPerson).classList.add('active');
+renderDashboard();
+renderMeals();
+renderRecipes();
+</script>
+</body>
+</html>
